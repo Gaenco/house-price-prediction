@@ -15,10 +15,13 @@ st.set_page_config(
 )
 
 # ----- Cargar modelo y features -----
+import os
+
 @st.cache_resource
 def load_model():
-    model    = joblib.load("../models/xgboost_model.pkl")
-    features = joblib.load("../models/feature_names.pkl")
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    model    = joblib.load(os.path.join(base_dir, "models", "xgboost_model.pkl"))
+    features = joblib.load(os.path.join(base_dir, "models", "feature_names.pkl"))
     return model, features
 
 model, feature_names = load_model()
