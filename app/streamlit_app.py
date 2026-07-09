@@ -2,6 +2,7 @@
 # House Price Prediction — Streamlit App
 # ============================================================
 
+import os
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -14,9 +15,10 @@ st.set_page_config(
     layout="centered"
 )
 
-# ----- Cargar modelo y features -----
-import os
+# Factor de conversión
+M2_TO_SQFT = 10.764
 
+# ----- Cargar modelo y features -----
 @st.cache_resource
 def load_model():
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +29,7 @@ def load_model():
 model, feature_names = load_model()
 
 # ----- Header -----
-st.title("House Price Predictor")
+st.title("🏠 House Price Predictor")
 st.markdown("Ingresa las características de una vivienda y obtén una estimación del precio de venta.")
 st.divider()
 
@@ -59,11 +61,12 @@ st.divider()
 # ----- Predicción -----
 if st.button(" Estimar precio", use_container_width=True, type="primary"):
 
-    gr_liv_area   = gr_liv_area_m2  * M2_TO_SQFT
-    total_bsmt_sf = total_bsmt_m2   * M2_TO_SQFT
-    first_flr_sf  = first_flr_m2    * M2_TO_SQFT
-    second_flr_sf = second_flr_m2   * M2_TO_SQFT
-    garage_area   = garage_area_m2  * M2_TO_SQFT
+   #Conversion a m**2
+    gr_liv_area   = gr_liv_area_m2 * M2_TO_SQFT
+    total_bsmt_sf = total_bsmt_m2  * M2_TO_SQFT
+    first_flr_sf  = first_flr_m2   * M2_TO_SQFT
+    second_flr_sf = second_flr_m2  * M2_TO_SQFT
+    garage_area   = garage_area_m2 * M2_TO_SQFT
 
     # Construir las features
     house_age           = yr_sold - year_built
@@ -76,32 +79,31 @@ if st.button(" Estimar precio", use_container_width=True, type="primary"):
     # DataFrame vacío con todas las features del modelo
     input_df = pd.DataFrame(0, index=[0], columns=feature_names)
 
-    # Asignar valores numéricos directamente
     numeric_inputs = {
-        "OverallQual":      overall_qual,
-        "GrLivArea":        gr_liv_area,
-        "TotalBsmtSF":      total_bsmt_sf,
-        "1stFlrSF":         first_flr_sf,
-        "2ndFlrSF":         second_flr_sf,
-        "YearBuilt":        year_built,
-        "YearRemodAdd":     year_remod,
-        "GarageCars":       garage_cars,
-        "GarageArea":       garage_area,
-        "FullBath":         full_bath,
-        "HalfBath":         half_bath,
-        "TotRmsAbvGrd":     tot_rms_abv_grd,
-        "Fireplaces":       fireplaces,
-        "YrSold":           yr_sold,
-        "TotalSF":          total_sf,
-        "TotalBathrooms":   total_bathrooms,
-        "TotalPorchSF":     total_porch_sf,
-        "HouseAge":         house_age,
-        "YearsSinceRemodel":years_since_remodel,
-        "WasRemodeled":     was_remodeled,
-        "HasGarage":        int(garage_area > 0),
-        "HasBasement":      int(total_bsmt_sf > 0),
-        "HasFireplace":     int(fireplaces > 0),
-        "HasPool":          0,
+        "OverallQual":       overall_qual,
+        "GrLivArea":         gr_liv_area,
+        "TotalBsmtSF":       total_bsmt_sf,
+        "1stFlrSF":          first_flr_sf,
+        "2ndFlrSF":          second_flr_sf,
+        "YearBuilt":         year_built,
+        "YearRemodAdd":      year_remod,
+        "GarageCars":        garage_cars,
+        "GarageArea":        garage_area,
+        "FullBath":          full_bath,
+        "HalfBath":          half_bath,
+        "TotRmsAbvGrd":      tot_rms_abv_grd,
+        "Fireplaces":        fireplaces,
+        "YrSold":            yr_sold,
+        "TotalSF":           total_sf,
+        "TotalBathrooms":    total_bathrooms,
+        "TotalPorchSF":      total_porch_sf,
+        "HouseAge":          house_age,
+        "YearsSinceRemodel": years_since_remodel,
+        "WasRemodeled":      was_remodeled,
+        "HasGarage":         int(garage_area > 0),
+        "HasBasement":       int(total_bsmt_sf > 0),
+        "HasFireplace":      int(fireplaces > 0),
+        "HasPool":           0,
     }
 
     for col, val in numeric_inputs.items():
@@ -115,18 +117,18 @@ if st.button(" Estimar precio", use_container_width=True, type="primary"):
     # Mostrar resultado
     st.success(f"### Precio estimado: ${price:,.0f} USD")
 
-    # Rango de confianza aproximado (±RMSE del modelo)
+    # Rango de confianza aproximado
     rmse = 10148
     low  = max(0, price - rmse)
     high = price + rmse
-
-    st.info(f"📊 Rango estimado: **${low:,.0f}** — **${high:,.0f}** USD")
+    st.info(f" Rango estimado: **${low:,.0f}** — **${high:,.0f}** USD")
 
     # Resumen de inputs
     st.divider()
-    st.subheader("Resumen de la vivienda")
+    st.subheader(" Resumen de la vivienda")
 
-    total_sf_m2 = (total_bsmt_m2 + first_flr_m2 + second_flr_m2)
+    total_sf_m2 = total_bsmt_m2 + first_flr_m2 + second_flr_m2
+    summary_col1, summary_col2, summary_col3 = st.columns(3)
     summary_col1.metric("Área total", f"{total_sf_m2:,} m²")
     summary_col2.metric("Calidad general", f"{overall_qual}/10")
     summary_col3.metric("Antigüedad", f"{house_age} años")
