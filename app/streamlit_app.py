@@ -38,16 +38,16 @@ col1, col2 = st.columns(2)
 
 with col1:
     overall_qual    = st.slider("Calidad general (1-10)", 1, 10, 5)
-    gr_liv_area     = st.number_input("Área habitable (sq ft)", 500, 6000, 1500)
-    total_bsmt_sf   = st.number_input("Área del sótano (sq ft)", 0, 3000, 800)
-    first_flr_sf    = st.number_input("Área 1er piso (sq ft)", 300, 4000, 1000)
-    second_flr_sf   = st.number_input("Área 2do piso (sq ft)", 0, 2000, 0)
+    gr_liv_area_m2  = st.number_input("Área habitable (m²)", 50, 560, 140)
+    total_bsmt_m2   = st.number_input("Área del sótano (m²)", 0, 280, 74)
+    first_flr_m2    = st.number_input("Área 1er piso (m²)", 28, 370, 93)
+    second_flr_m2   = st.number_input("Área 2do piso (m²)", 0, 186, 0)
     year_built      = st.number_input("Año de construcción", 1870, 2010, 1990)
     year_remod      = st.number_input("Año de remodelación", 1950, 2010, 1990)
 
 with col2:
     garage_cars     = st.selectbox("Capacidad del garaje (autos)", [0, 1, 2, 3, 4])
-    garage_area     = st.number_input("Área del garaje (sq ft)", 0, 1500, 400)
+    garage_area_m2  = st.number_input("Área del garaje (m²)", 0, 140, 37)
     full_bath       = st.selectbox("Baños completos", [0, 1, 2, 3])
     half_bath       = st.selectbox("Medios baños", [0, 1, 2])
     tot_rms_abv_grd = st.selectbox("Habitaciones sobre nivel", [2, 3, 4, 5, 6, 7, 8, 9, 10])
@@ -58,6 +58,12 @@ st.divider()
 
 # ----- Predicción -----
 if st.button(" Estimar precio", use_container_width=True, type="primary"):
+
+    gr_liv_area   = gr_liv_area_m2  * M2_TO_SQFT
+    total_bsmt_sf = total_bsmt_m2   * M2_TO_SQFT
+    first_flr_sf  = first_flr_m2    * M2_TO_SQFT
+    second_flr_sf = second_flr_m2   * M2_TO_SQFT
+    garage_area   = garage_area_m2  * M2_TO_SQFT
 
     # Construir las features
     house_age           = yr_sold - year_built
@@ -120,8 +126,8 @@ if st.button(" Estimar precio", use_container_width=True, type="primary"):
     st.divider()
     st.subheader("Resumen de la vivienda")
 
-    summary_col1, summary_col2, summary_col3 = st.columns(3)
-    summary_col1.metric("Área total", f"{total_sf:,} sq ft")
+    total_sf_m2 = (total_bsmt_m2 + first_flr_m2 + second_flr_m2)
+    summary_col1.metric("Área total", f"{total_sf_m2:,} m²")
     summary_col2.metric("Calidad general", f"{overall_qual}/10")
     summary_col3.metric("Antigüedad", f"{house_age} años")
 
